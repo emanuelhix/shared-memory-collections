@@ -802,18 +802,17 @@ void student_gather(int root_rid,
     MPI_Send(&src_distributed[0], 1, MPI_FLOAT,
       root_rid, tag, MPI_COMM_WORLD);
   */
-  // root needs to recieve each processes value and then knit them back together
+  // root needs to receive each processes value and then knit them back together
   if (root_rid == rid)
   {
     for (int i = 0; i < num_ranks; ++i)
     {
-      int idx = i + root_rid * num_ranks;
       if (i == root_rid)
       {
-        output_distributed[idx] = src_distributed[0];
+        output_distributed[rid] = src_distributed[0];
         continue;
       } 
-      MPI_Recv(&output_distributed[idx],
+      MPI_Recv(&output_distributed[i],
         1, MPI_FLOAT, i, tag,
         MPI_COMM_WORLD, &status);
     }

@@ -508,9 +508,29 @@ void student_reduction(int root_rid,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
+  // each of the ranks need to have the value at input_distributed[rid] summed up at output_distributed[root_rid]
   /*
-    STUDENT_TODO
+    output_sequential[root_rid] += input_sequential[rid];
   */
+  // root will receive the values from each rank
+  if (rid == root_rid) {
+    output_distributed[0] = 0;
+    for (int i = 0; i < num_ranks; ++i)
+    {
+      if (i == root_rid) {
+        output_distributed[0] += src_distributed[0];
+        continue;
+      }
+      float *buffer = (float *)malloc(sizeof(float) * 1);
+      MPI_Recv(&buffer[0],
+        1, MPI_FLOAT, i, tag,
+        MPI_COMM_WORLD, &status);
+        output_distributed[0] += buffer[0];
+    }
+  } else {
+    MPI_Send(&src_distributed[0], 1, MPI_FLOAT,
+      root_rid, tag, MPI_COMM_WORLD);
+  }
 }
 
 void test_reduction(char *prob, int root_rid)
@@ -612,8 +632,27 @@ void student_scatter(int root_rid, float *src, float *dst)
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
   /*
-    STUDENT_TODO
+      output_sequential[rid] = input_sequential[rid + root_rid * num_ranks];
   */
+  // root needs to scatter its rank across nodes
+  if (rid == root_rid)
+  {
+    for (int i = 0; i < num_ranks; ++i)
+    {
+      if (i == root_rid) 
+      {
+        dst[0] = src[i];
+        continue;
+      }
+      //printf("trying to send from rank to %d", rid);
+      MPI_Send(&src[i], 1, MPI_FLOAT,
+        i, tag, MPI_COMM_WORLD);
+    }
+  } else {
+    MPI_Recv(&dst[0],
+      1, MPI_FLOAT, root_rid, tag,
+      MPI_COMM_WORLD, &status);
+  }
 }
 
 void reference_scatter(int root_rid, float *input_sequential, float *output_sequential)

@@ -1,0 +1,88 @@
+mpicc hw_code.c -o hw.mpi
+mpiexec -n 4 ./hw.mpi
+Hello World from node with rank=0 out of 4.
+Node with rank=0 is saying A
+Hello World from node with rank=2 out of 4.
+Hello World from node with rank=3 out of 4.
+Hello World from node with rank=1 out of 4.
+Node with rank=1 is saying A
+Node with rank=2 is saying A
+Node with rank=3 is saying A
+Node with rank=0 is saying B
+Node with rank=1 is saying B
+Node with rank=2 is saying B
+Node with rank=3 is saying B
+The random root for this run is: 2
+The random root for this run is: 2
+x_dist[rid= 0] = [  1,  x,  x,  x, ]
+x_dist[rid= 1] = [  x,  x,  2,  5, ]
+x_dist[rid= 2] = [  x,  7,  x,  3, ]
+x_dist[rid= 3] = [  2,  4,  x,  x, ]
+
+x_dist[rid= 0] = [  1,  2,  3,  4, ]
+x_dist[rid= 1] = [  x,  x,  x,  x, ]
+x_dist[rid= 2] = [  x,  x,  x,  x, ]
+x_dist[rid= 3] = [  x,  x,  x,  x, ]
+
+x_dist[rid= 0] = [  1,  2,  3,  4, ]
+x_dist[rid= 1] = [  1,  x,  x,  x, ]
+x_dist[rid= 2] = [  2,  3,  4,  x, ]
+x_dist[rid= 3] = [  x,  x,  3,  4, ]
+
+x_sequ[rid= 0] = [  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, ]
+x_sequ[rid= 1] = [  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x, ]
+x_sequ[rid= 2] = [  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x, ]
+x_sequ[rid= 3] = [  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x, ]
+
+x_dist[rid= 0] = [  x,  x,  x,  x, ]
+x_dist[rid= 1] = [  x,  x,  x,  x, ]
+x_dist[rid= 2] = [  x,  x,  x,  x, ]
+x_dist[rid= 3] = [  x,  x,  x,  x, ]
+
+x_dist[rid= 0] = [  1,  2,  3,  4, ]
+x_dist[rid= 1] = [  5,  6,  7,  8, ]
+x_dist[rid= 2] = [  9, 10, 11, 12, ]
+x_dist[rid= 3] = [ 13, 14, 15, 16, ]
+
+x_dist[rid= 0] = [ 10, 20, 30, 40, ]
+x_dist[rid= 1] = [ 51, 61, 71, 81, ]
+x_dist[rid= 2] = [ 92, 102, 112, 122, ]
+x_dist[rid= 3] = [ 133, 143, 153, 163, ]
+
+x_sequ[rid= 0] = [ 10, 20, 30, 40, 51, 61, 71, 81, 92, 102, 112, 122, 133, 143, 153, 163, ]
+x_sequ[rid= 1] = [  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x, ]
+x_sequ[rid= 2] = [  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x, ]
+x_sequ[rid= 3] = [  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x, ]
+
+The random root for this run is: 2
+The random root for this run is: 2
+x_dist[rid= 0] = [  x,  x,  x,  x, ]
+x_dist[rid= 1] = [  x,  x,  x,  x, ]
+x_dist[rid= 2] = [  x,  x,  x,  x, ]
+x_dist[rid= 3] = [  x,  x,  x,  x, ]
+
+x_dist[rid= 0] = [ 99,  x,  x,  x, ]
+x_dist[rid= 1] = [  x,  x,  x,  x, ]
+x_dist[rid= 2] = [  x,  x,  x,  x, ]
+x_dist[rid= 3] = [  x,  x,  x,  x, ]
+
+x_dist[rid= 0] = [ 99,  x,  x,  x, ]
+x_dist[rid= 1] = [ 99,  x,  x,  x, ]
+x_dist[rid= 2] = [ 99,  x,  x,  x, ]
+x_dist[rid= 3] = [ 99,  x,  x,  x, ]
+
+x_dist[rid= 0] = [  x,  x,  x,  x, ]
+x_dist[rid= 1] = [  x,  x,  x,  x, ]
+x_dist[rid= 2] = [  x,  x,  x,  x, ]
+x_dist[rid= 3] = [  x,  x,  x,  x, ]
+
+x_dist[rid= 0] = [  x,  x,  x,  x, ]
+x_dist[rid= 1] = [  x,  x,  x,  x, ]
+x_dist[rid= 2] = [ 99,  x,  x,  x, ]
+x_dist[rid= 3] = [  x,  x,  x,  x, ]
+
+x_dist[rid= 0] = [ 99,  x,  x,  x, ]
+x_dist[rid= 1] = [ 99,  x,  x,  x, ]
+x_dist[rid= 2] = [ 99,  x,  x,  x, ]
+x_dist[rid= 3] = [ 99,  x,  x,  x, ]
+

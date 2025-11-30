@@ -327,21 +327,54 @@ void collect_1d_data_by_blocks(int elems_per_node,
 */
 void student_bcast(int root_rid, float *input_distributed, float *output_distributed)
 {
-
   int rid;
   int num_ranks;
   int tag = 0;
   MPI_Status status;
 
-  /* Find out process rank  */
+  /* Find out process rank */
   MPI_Comm_rank(MPI_COMM_WORLD, &rid);
 
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  /*
-    STUDENT_TODO
-  */
+  // // Print full input_distributed array from each rank
+  // printf("[RID %d] input_distributed values:\n", rid);
+  // for (int i = 0; i < num_ranks; i++)
+  // {
+  //   printf("   input_distributed[%d] = %f\n", i, input_distributed[i]);
+  // }
+
+  if (rid == root_rid)
+  {
+    for (int rrid = 0; rrid < num_ranks; ++rrid)
+    {
+      if (rrid != root_rid)
+      {
+        // send 3 elements to rank 2 starting from element 1
+        MPI_Send(&input_distributed[0], // the base address of what I want to send
+                 1,                     // the number of elements
+                 MPI_FLOAT,             // the datatype
+                 rrid,                  // The rank I am sending to
+                 tag,                   // useless most of the time
+                 MPI_COMM_WORLD);       // where my receiving rank lives
+      }
+      else
+      {
+        output_distributed[0] = input_distributed[0];
+      }
+    }
+  }
+  else
+  {
+    MPI_Recv(&output_distributed[0],  // The base address of where I am storing the message.
+             1,              // the number of elements being received
+             MPI_FLOAT,      // the datatype
+             root_rid,              // the rank of the sender
+             tag,            // useless
+             MPI_COMM_WORLD, // where my sender rank lives
+             &status);       // error codes.
+  }
 }
 
 void reference_bcast(int root_rid, float *input_sequential, float *output_sequential)

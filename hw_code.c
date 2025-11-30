@@ -792,9 +792,35 @@ void student_gather(int root_rid,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
+    //  output_sequential[rid + root_rid * num_ranks] = input_sequential[rid];
   /*
-    STUDENT_TODO
+   MPI_Recv(&buffer[0],
+        1, MPI_FLOAT, i, tag,
+        MPI_COMM_WORLD, &status);
+        output_distributed[0] += buffer[0];
+
+    MPI_Send(&src_distributed[0], 1, MPI_FLOAT,
+      root_rid, tag, MPI_COMM_WORLD);
   */
+  // root needs to recieve each processes value and then knit them back together
+  if (root_rid == rid)
+  {
+    for (int i = 0; i < num_ranks; ++i)
+    {
+      int idx = i + root_rid * num_ranks;
+      if (i == root_rid)
+      {
+        output_distributed[idx] = src_distributed[0];
+        continue;
+      } 
+      MPI_Recv(&output_distributed[idx],
+        1, MPI_FLOAT, i, tag,
+        MPI_COMM_WORLD, &status);
+    }
+  } else {
+    MPI_Send(&src_distributed[0], 1, MPI_FLOAT,
+      root_rid, tag, MPI_COMM_WORLD);
+  }
 }
 
 void test_gather(char *prob, int root_rid)
@@ -921,9 +947,21 @@ void student_all_reduce(float *input_distributed,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
+
   /*
-    STUDENT_TODO
+    float sum = 0.0f;
+  for (int rid = 0; rid < num_ranks; ++rid)
+  {
+    sum += input_sequential[rid];
+  }
+
+  for (int rid = 0; rid < num_ranks; ++rid)
+  {
+    output_sequential[rid] = sum;
+  }
   */
+
+  // root needs to obtain the sum across ranks, then share that value with every rank
 }
 
 void test_all_reduce(char *prob, int root_rid)

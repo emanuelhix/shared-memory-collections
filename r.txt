@@ -1,15 +1,11 @@
 mpicc hw_code.c -o hw.mpi
 mpiexec --oversubscribe -n 4 ./hw.mpi | tee results.txt
-The random root for this run is: 0
+The random root for this run is: 3
 Prob 01: test_broadcast: PASS
 Prob 02: test_reduction: PASS
 Prob 03: test_scatter: PASS
 Prob 04: test_gather: PASS
-Prob 05: test_all_reduce: FAIL
-     in_seq = [  1,  2,  3,  4, ]
-out_seq_tst = [  x,  x,  x,  x, ]
-out_seq_ref = [ 10, 10, 10, 10, ]
-
+Prob 05: test_all_reduce: PASS
 Prob 06: test_all_gather: FAIL
      in_seq = [  1,  2,  3,  4, ]
 out_seq_tst = [  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x,  x, ]
@@ -24,6 +20,6 @@ Prob 01: test_broadcast: PASS
 Prob 02: test_reduction: PASS
 Prob 03: test_scatter: PASS
 Prob 04: test_gather: PASS
-Prob 05: test_all_reduce: FAIL
+Prob 05: test_all_reduce: PASS
 Prob 06: test_all_gather: FAIL
 Prob 07: test_all_to_all: FAIL

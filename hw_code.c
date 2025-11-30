@@ -960,7 +960,35 @@ void student_all_reduce(float *input_distributed,
   }
   */
 
-  // root needs to obtain the sum across ranks, then share that value with every rank
+  for (int target_id = 0; target_id < num_ranks; ++target_id)
+  {
+    if (target_id != rid)
+    {
+      MPI_Send(&input_distributed[0], 1, MPI_FLOAT,
+        target_id, tag, MPI_COMM_WORLD);
+    }
+  }
+
+  // every rank needs to acquire every other ranks value, sum them, and then store it 
+  float *buffer = (float *)malloc(sizeof(float) * num_ranks);
+  for (int target_id = 0; target_id < num_ranks; ++target_id)
+  {
+    if (target_id != rid)
+    {
+      MPI_Recv(&buffer[target_id],
+        1, MPI_FLOAT, target_id, tag,
+        MPI_COMM_WORLD, &status); 
+    } else {
+      buffer[target_id] = input_distributed[0];
+    }
+  }
+
+  // the buffer should contain every value from the other processes. sum them and store
+  output_distributed[0] = 0;
+  for (int i = 0; i < num_ranks; ++i)
+  {
+    output_distributed[0] += buffer[i];
+  }
 }
 
 void test_all_reduce(char *prob, int root_rid)

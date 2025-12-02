@@ -74,8 +74,8 @@
 */
 
 #include <math.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 
 #include <mpi.h>
@@ -84,12 +84,10 @@
   Helper functions
 */
 
-void print_float_mem(char *name, int vlen, float *src)
-{
+void print_float_mem(char *name, int vlen, float *src) {
 
   printf("%s = [ ", name);
-  for (int vid = 0; vid < vlen; ++vid)
-  {
+  for (int vid = 0; vid < vlen; ++vid) {
     if (src[vid] < 0.0f)
       printf(" x, ", src[vid]);
     else
@@ -98,10 +96,8 @@ void print_float_mem(char *name, int vlen, float *src)
   printf("]\n");
 }
 
-void print_distributed_data(char *name,
-                            int elems_per_node,
-                            float *src_distributed)
-{
+void print_distributed_data(char *name, int elems_per_node,
+                            float *src_distributed) {
 
   int rid;
   int num_ranks;
@@ -115,50 +111,40 @@ void print_distributed_data(char *name,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  if (rid == root_rid)
-  {
-    float *dst_sequential = (float *)malloc(sizeof(float) * elems_per_node * num_ranks);
+  if (rid == root_rid) {
+    float *dst_sequential =
+        (float *)malloc(sizeof(float) * elems_per_node * num_ranks);
     // Gather everything up
-    for (int src_rid = 0; src_rid < num_ranks; src_rid++)
-    {
-      if (src_rid != root_rid)
-      {
+    for (int src_rid = 0; src_rid < num_ranks; src_rid++) {
+      if (src_rid != root_rid) {
 
-        MPI_Recv(&dst_sequential[src_rid * elems_per_node],
-                 elems_per_node, MPI_FLOAT, src_rid, tag,
-                 MPI_COMM_WORLD, &status);
-      }
-      else
-      {
+        MPI_Recv(&dst_sequential[src_rid * elems_per_node], elems_per_node,
+                 MPI_FLOAT, src_rid, tag, MPI_COMM_WORLD, &status);
+      } else {
         for (int i = 0; i < elems_per_node; ++i)
           dst_sequential[src_rid * elems_per_node + i] = src_distributed[i];
       }
     }
 
-    for (int src_rid = 0; src_rid < num_ranks; src_rid++)
-    {
+    for (int src_rid = 0; src_rid < num_ranks; src_rid++) {
       char name_buff[100];
 
       sprintf(name_buff, "%s[rid=%2i]", name, src_rid);
 
-      print_float_mem(name_buff,
-                      elems_per_node,
+      print_float_mem(name_buff, elems_per_node,
                       &dst_sequential[src_rid * elems_per_node]);
     }
 
     free(dst_sequential);
-  }
-  else
-  {
+  } else {
 
-    MPI_Send(src_distributed, elems_per_node, MPI_FLOAT,
-             root_rid, tag, MPI_COMM_WORLD);
+    MPI_Send(src_distributed, elems_per_node, MPI_FLOAT, root_rid, tag,
+             MPI_COMM_WORLD);
   }
 }
 
 // We need to pick a random number between 0 and num_ranks-1
-int get_root_rid_for_this_run()
-{
+int get_root_rid_for_this_run() {
   int root_rid;
   int rid;
   int num_ranks;
@@ -174,38 +160,30 @@ int get_root_rid_for_this_run()
   /* NOTE: we want to randomize what our root_rid's are so
            that you have to generalize.
   */
-  if (rid == 0)
-  {
+  if (rid == 0) {
     srand(time(NULL));
     int rand_root = (rand()) % (num_ranks);
 
     printf("The random root for this run is: %i\n", rand_root);
     for (int dest_rid = 0; dest_rid < num_ranks; ++dest_rid)
-      if (dest_rid != 0)
-      {
-        MPI_Send(&rand_root, 1, MPI_INT, dest_rid, tag,
-                 MPI_COMM_WORLD);
+      if (dest_rid != 0) {
+        MPI_Send(&rand_root, 1, MPI_INT, dest_rid, tag, MPI_COMM_WORLD);
       }
 
     root_rid = rand_root;
-  }
-  else
-  {
+  } else {
     // all other nodes are waiting for the identity of who will use
     // as the root node
-    MPI_Recv(&root_rid, 1, MPI_INT,
-             0, tag, MPI_COMM_WORLD, &status);
+    MPI_Recv(&root_rid, 1, MPI_INT, 0, tag, MPI_COMM_WORLD, &status);
   }
 
   return root_rid;
 }
 
-float max_pair_wise_diff(int m, float *a, float *b)
-{
+float max_pair_wise_diff(int m, float *a, float *b) {
   float max_diff = 0.0;
 
-  for (int i = 0; i < m; ++i)
-  {
+  for (int i = 0; i < m; ++i) {
     float sum = fabs(a[i] + b[i]);
     float diff = fabs(a[i] - b[i]);
 
@@ -223,16 +201,13 @@ float max_pair_wise_diff(int m, float *a, float *b)
   return max_diff;
 }
 
-void fill_sequences(int size, int start, float *dst)
-{
+void fill_sequences(int size, int start, float *dst) {
   for (int i = 0; i < size; ++i)
     dst[i] = (float)(i + start);
 }
 
-void neg_xout_sequences(int size, float *dst)
-{
-  for (int i = 0; i < size; ++i)
-  {
+void neg_xout_sequences(int size, float *dst) {
+  for (int i = 0; i < size; ++i) {
     dst[i] = -1.0f;
   }
 }
@@ -245,10 +220,8 @@ void neg_xout_sequences(int size, float *dst)
   NOTE: These are not the only ways to distribute data.
 */
 
-void distribute_1d_data_by_blocks(int elems_per_node,
-                                  float *input_sequential,
-                                  float *output_distributed)
-{
+void distribute_1d_data_by_blocks(int elems_per_node, float *input_sequential,
+                                  float *output_distributed) {
   int rid;
 
   /* Find out process rank  */
@@ -261,10 +234,8 @@ void distribute_1d_data_by_blocks(int elems_per_node,
 /*
   This will collect all of the data back to one node.
 */
-void collect_1d_data_by_blocks(int elems_per_node,
-                               float *src_distributed,
-                               float *dst_sequential)
-{
+void collect_1d_data_by_blocks(int elems_per_node, float *src_distributed,
+                               float *dst_sequential) {
 
   int rid;
   int num_ranks;
@@ -278,14 +249,11 @@ void collect_1d_data_by_blocks(int elems_per_node,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  if (rid == root_rid)
-  {
+  if (rid == root_rid) {
 
     // Gather everything up
-    for (int src_rid = 0; src_rid < num_ranks; src_rid++)
-    {
-      if (src_rid != root_rid)
-      {
+    for (int src_rid = 0; src_rid < num_ranks; src_rid++) {
+      if (src_rid != root_rid) {
         float *buffer = (float *)malloc(sizeof(float) * elems_per_node);
 
         MPI_Recv(buffer, elems_per_node, MPI_FLOAT, src_rid, tag,
@@ -295,18 +263,14 @@ void collect_1d_data_by_blocks(int elems_per_node,
           dst_sequential[src_rid * elems_per_node + i] = buffer[i];
 
         free(buffer);
-      }
-      else
-      {
+      } else {
         for (int i = 0; i < elems_per_node; ++i)
           dst_sequential[src_rid * elems_per_node + i] = src_distributed[i];
       }
     }
-  }
-  else
-  {
-    MPI_Send(src_distributed, elems_per_node, MPI_FLOAT,
-             root_rid, tag, MPI_COMM_WORLD);
+  } else {
+    MPI_Send(src_distributed, elems_per_node, MPI_FLOAT, root_rid, tag,
+             MPI_COMM_WORLD);
   }
 }
 
@@ -325,8 +289,8 @@ void collect_1d_data_by_blocks(int elems_per_node,
   Broadcast
 
 */
-void student_bcast(int root_rid, float *input_distributed, float *output_distributed)
-{
+void student_bcast(int root_rid, float *input_distributed,
+                   float *output_distributed) {
   int rid;
   int num_ranks;
   int tag = 0;
@@ -345,40 +309,35 @@ void student_bcast(int root_rid, float *input_distributed, float *output_distrib
   //   printf("   input_distributed[%d] = %f\n", i, input_distributed[i]);
   // }
 
-  if (rid == root_rid)
-  {
-    for (int rrid = 0; rrid < num_ranks; ++rrid)
-    {
-      if (rrid != root_rid)
-      {
+  if (rid == root_rid) {
+    for (int rrid = 0; rrid < num_ranks; ++rrid) {
+      if (rrid != root_rid) {
         // send 3 elements to rank 2 starting from element 1
-        MPI_Send(&input_distributed[0], // the base address of what I want to send
-                 1,                     // the number of elements
-                 MPI_FLOAT,             // the datatype
-                 rrid,                  // The rank I am sending to
-                 tag,                   // useless most of the time
-                 MPI_COMM_WORLD);       // where my receiving rank lives
-      }
-      else
-      {
+        MPI_Send(
+            &input_distributed[0], // the base address of what I want to send
+            1,                     // the number of elements
+            MPI_FLOAT,             // the datatype
+            rrid,                  // The rank I am sending to
+            tag,                   // useless most of the time
+            MPI_COMM_WORLD);       // where my receiving rank lives
+      } else {
         output_distributed[0] = input_distributed[0];
       }
     }
-  }
-  else
-  {
-    MPI_Recv(&output_distributed[0],  // The base address of where I am storing the message.
-             1,              // the number of elements being received
-             MPI_FLOAT,      // the datatype
-             root_rid,              // the rank of the sender
-             tag,            // useless
-             MPI_COMM_WORLD, // where my sender rank lives
-             &status);       // error codes.
+  } else {
+    MPI_Recv(&output_distributed[0], // The base address of where I am storing
+                                     // the message.
+             1,                      // the number of elements being received
+             MPI_FLOAT,              // the datatype
+             root_rid,               // the rank of the sender
+             tag,                    // useless
+             MPI_COMM_WORLD,         // where my sender rank lives
+             &status);               // error codes.
   }
 }
 
-void reference_bcast(int root_rid, float *input_sequential, float *output_sequential)
-{
+void reference_bcast(int root_rid, float *input_sequential,
+                     float *output_sequential) {
 
   int num_ranks;
   int tag = 0;
@@ -387,14 +346,12 @@ void reference_bcast(int root_rid, float *input_sequential, float *output_sequen
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  for (int rid = 0; rid < num_ranks; ++rid)
-  {
+  for (int rid = 0; rid < num_ranks; ++rid) {
     output_sequential[rid] = input_sequential[root_rid];
   }
 }
 
-void test_broadcast(char *prob, int root_rid)
-{
+void test_broadcast(char *prob, int root_rid) {
   int rid;
   int num_ranks;
 
@@ -408,7 +365,8 @@ void test_broadcast(char *prob, int root_rid)
   float input_distributed = -1;
   float output_distributed_test = -1;
   float *output_sequential_test = (float *)malloc(sizeof(float) * num_ranks);
-  float *output_sequential_reference = (float *)malloc(sizeof(float) * num_ranks);
+  float *output_sequential_reference =
+      (float *)malloc(sizeof(float) * num_ranks);
 
   fill_sequences(num_ranks, 1, input_sequential);
   neg_xout_sequences(num_ranks, output_sequential_test);
@@ -432,21 +390,19 @@ void test_broadcast(char *prob, int root_rid)
 
   // Once the student function is computed we need to collect the data
   // across all of the nodes back to one.
-  collect_1d_data_by_blocks(1, &output_distributed_test, output_sequential_test);
+  collect_1d_data_by_blocks(1, &output_distributed_test,
+                            output_sequential_test);
 
   /*
      Test the answer
   */
 
-  if (rid == 0)
-  {
+  if (rid == 0) {
 
-    float res = max_pair_wise_diff(num_ranks,
-                                   output_sequential_test,
+    float res = max_pair_wise_diff(num_ranks, output_sequential_test,
                                    output_sequential_reference);
     printf("%s: test_broadcast: ", prob);
-    if (res > 1e-6)
-    {
+    if (res > 1e-6) {
       printf("FAIL\n");
 
       print_float_mem("     in_seq", num_ranks, input_sequential);
@@ -454,9 +410,7 @@ void test_broadcast(char *prob, int root_rid)
       print_float_mem("out_seq_ref", num_ranks, output_sequential_reference);
 
       printf("\n");
-    }
-    else
-    {
+    } else {
       printf("PASS\n");
     }
   }
@@ -475,8 +429,8 @@ void test_broadcast(char *prob, int root_rid)
   Reduction
 */
 
-void reference_reduction(int root_rid, float *input_sequential, float *output_sequential)
-{
+void reference_reduction(int root_rid, float *input_sequential,
+                         float *output_sequential) {
 
   int num_ranks;
   int tag = 0;
@@ -486,16 +440,13 @@ void reference_reduction(int root_rid, float *input_sequential, float *output_se
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
   output_sequential[root_rid] = 0.0f;
-  for (int rid = 0; rid < num_ranks; ++rid)
-  {
+  for (int rid = 0; rid < num_ranks; ++rid) {
     output_sequential[root_rid] += input_sequential[rid];
   }
 }
 
-void student_reduction(int root_rid,
-                       float *src_distributed,
-                       float *output_distributed)
-{
+void student_reduction(int root_rid, float *src_distributed,
+                       float *output_distributed) {
 
   int rid;
   int num_ranks;
@@ -508,33 +459,29 @@ void student_reduction(int root_rid,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  // each of the ranks need to have the value at input_distributed[rid] summed up at output_distributed[root_rid]
+  // each of the ranks need to have the value at input_distributed[rid] summed
+  // up at output_distributed[root_rid]
   /*
     output_sequential[root_rid] += input_sequential[rid];
   */
   // root will receive the values from each rank
   if (rid == root_rid) {
     output_distributed[0] = 0;
-    for (int i = 0; i < num_ranks; ++i)
-    {
+    for (int i = 0; i < num_ranks; ++i) {
       if (i == root_rid) {
         output_distributed[0] += src_distributed[0];
         continue;
       }
       float *buffer = (float *)malloc(sizeof(float) * 1);
-      MPI_Recv(&buffer[0],
-        1, MPI_FLOAT, i, tag,
-        MPI_COMM_WORLD, &status);
-        output_distributed[0] += buffer[0];
+      MPI_Recv(&buffer[0], 1, MPI_FLOAT, i, tag, MPI_COMM_WORLD, &status);
+      output_distributed[0] += buffer[0];
     }
   } else {
-    MPI_Send(&src_distributed[0], 1, MPI_FLOAT,
-      root_rid, tag, MPI_COMM_WORLD);
+    MPI_Send(&src_distributed[0], 1, MPI_FLOAT, root_rid, tag, MPI_COMM_WORLD);
   }
 }
 
-void test_reduction(char *prob, int root_rid)
-{
+void test_reduction(char *prob, int root_rid) {
   int rid;
   int num_ranks;
 
@@ -548,7 +495,8 @@ void test_reduction(char *prob, int root_rid)
   float input_distributed = -1;
   float output_distributed_test = -1;
   float *output_sequential_test = (float *)malloc(sizeof(float) * num_ranks);
-  float *output_sequential_reference = (float *)malloc(sizeof(float) * num_ranks);
+  float *output_sequential_reference =
+      (float *)malloc(sizeof(float) * num_ranks);
 
   fill_sequences(num_ranks, 1, input_sequential);
   neg_xout_sequences(num_ranks, output_sequential_test);
@@ -573,21 +521,19 @@ void test_reduction(char *prob, int root_rid)
 
   // Once the student function is computed we need to collect the data
   // across all of the nodes back to one.
-  collect_1d_data_by_blocks(1, &output_distributed_test, output_sequential_test);
+  collect_1d_data_by_blocks(1, &output_distributed_test,
+                            output_sequential_test);
 
   /*
      Test the answer
   */
 
-  if (rid == 0)
-  {
+  if (rid == 0) {
 
-    float res = max_pair_wise_diff(num_ranks,
-                                   output_sequential_test,
+    float res = max_pair_wise_diff(num_ranks, output_sequential_test,
                                    output_sequential_reference);
     printf("%s: test_reduction: ", prob);
-    if (res > 1e-6)
-    {
+    if (res > 1e-6) {
       printf("FAIL\n");
 
       print_float_mem("     in_seq", num_ranks, input_sequential);
@@ -595,9 +541,7 @@ void test_reduction(char *prob, int root_rid)
       print_float_mem("out_seq_ref", num_ranks, output_sequential_reference);
 
       printf("\n");
-    }
-    else
-    {
+    } else {
       printf("PASS\n");
     }
   }
@@ -617,8 +561,7 @@ void test_reduction(char *prob, int root_rid)
   Scatter
 
 */
-void student_scatter(int root_rid, float *src, float *dst)
-{
+void student_scatter(int root_rid, float *src, float *dst) {
 
   int rid;
   int num_ranks;
@@ -635,28 +578,22 @@ void student_scatter(int root_rid, float *src, float *dst)
       output_sequential[rid] = input_sequential[rid + root_rid * num_ranks];
   */
   // root needs to scatter its rank across nodes
-  if (rid == root_rid)
-  {
-    for (int i = 0; i < num_ranks; ++i)
-    {
-      if (i == root_rid) 
-      {
+  if (rid == root_rid) {
+    for (int i = 0; i < num_ranks; ++i) {
+      if (i == root_rid) {
         dst[0] = src[i];
         continue;
       }
-      //printf("trying to send from rank to %d", rid);
-      MPI_Send(&src[i], 1, MPI_FLOAT,
-        i, tag, MPI_COMM_WORLD);
+      // printf("trying to send from rank to %d", rid);
+      MPI_Send(&src[i], 1, MPI_FLOAT, i, tag, MPI_COMM_WORLD);
     }
   } else {
-    MPI_Recv(&dst[0],
-      1, MPI_FLOAT, root_rid, tag,
-      MPI_COMM_WORLD, &status);
+    MPI_Recv(&dst[0], 1, MPI_FLOAT, root_rid, tag, MPI_COMM_WORLD, &status);
   }
 }
 
-void reference_scatter(int root_rid, float *input_sequential, float *output_sequential)
-{
+void reference_scatter(int root_rid, float *input_sequential,
+                       float *output_sequential) {
 
   int num_ranks;
   int tag = 0;
@@ -665,14 +602,12 @@ void reference_scatter(int root_rid, float *input_sequential, float *output_sequ
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  for (int rid = 0; rid < num_ranks; ++rid)
-  {
+  for (int rid = 0; rid < num_ranks; ++rid) {
     output_sequential[rid] = input_sequential[rid + root_rid * num_ranks];
   }
 }
 
-void test_scatter(char *prob, int root_rid)
-{
+void test_scatter(char *prob, int root_rid) {
   int rid;
   int num_ranks;
 
@@ -682,11 +617,13 @@ void test_scatter(char *prob, int root_rid)
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  float *input_sequential = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *input_sequential =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
   float *input_distributed = (float *)malloc(sizeof(float) * num_ranks);
   float *output_distributed_test = (float *)malloc(sizeof(float));
   float *output_sequential_test = (float *)malloc(sizeof(float) * num_ranks);
-  float *output_sequential_reference = (float *)malloc(sizeof(float) * num_ranks);
+  float *output_sequential_reference =
+      (float *)malloc(sizeof(float) * num_ranks);
 
   fill_sequences(num_ranks * num_ranks, 1, input_sequential);
 
@@ -719,15 +656,12 @@ void test_scatter(char *prob, int root_rid)
      Test the answer
   */
 
-  if (rid == 0)
-  {
+  if (rid == 0) {
 
-    float res = max_pair_wise_diff(num_ranks,
-                                   output_sequential_test,
+    float res = max_pair_wise_diff(num_ranks, output_sequential_test,
                                    output_sequential_reference);
     printf("%s: test_scatter: ", prob);
-    if (res > 1e-6)
-    {
+    if (res > 1e-6) {
       printf("FAIL\n");
 
       print_float_mem("     in_seq", num_ranks * num_ranks, input_sequential);
@@ -735,9 +669,7 @@ void test_scatter(char *prob, int root_rid)
       print_float_mem("out_seq_ref", num_ranks, output_sequential_reference);
 
       printf("\n");
-    }
-    else
-    {
+    } else {
       printf("PASS\n");
     }
   }
@@ -760,8 +692,8 @@ void test_scatter(char *prob, int root_rid)
 
 */
 
-void reference_gather(int root_rid, float *input_sequential, float *output_sequential)
-{
+void reference_gather(int root_rid, float *input_sequential,
+                      float *output_sequential) {
 
   int num_ranks;
   int tag = 0;
@@ -770,16 +702,13 @@ void reference_gather(int root_rid, float *input_sequential, float *output_seque
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  for (int rid = 0; rid < num_ranks; ++rid)
-  {
+  for (int rid = 0; rid < num_ranks; ++rid) {
     output_sequential[rid + root_rid * num_ranks] = input_sequential[rid];
   }
 }
 
-void student_gather(int root_rid,
-                    float *src_distributed,
-                    float *output_distributed)
-{
+void student_gather(int root_rid, float *src_distributed,
+                    float *output_distributed) {
 
   int rid;
   int num_ranks;
@@ -792,7 +721,7 @@ void student_gather(int root_rid,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-    //  output_sequential[rid + root_rid * num_ranks] = input_sequential[rid];
+  //  output_sequential[rid + root_rid * num_ranks] = input_sequential[rid];
   /*
    MPI_Recv(&buffer[0],
         1, MPI_FLOAT, i, tag,
@@ -803,27 +732,21 @@ void student_gather(int root_rid,
       root_rid, tag, MPI_COMM_WORLD);
   */
   // root needs to receive each processes value and then knit them back together
-  if (root_rid == rid)
-  {
-    for (int i = 0; i < num_ranks; ++i)
-    {
-      if (i == root_rid)
-      {
+  if (root_rid == rid) {
+    for (int i = 0; i < num_ranks; ++i) {
+      if (i == root_rid) {
         output_distributed[rid] = src_distributed[0];
         continue;
-      } 
-      MPI_Recv(&output_distributed[i],
-        1, MPI_FLOAT, i, tag,
-        MPI_COMM_WORLD, &status);
+      }
+      MPI_Recv(&output_distributed[i], 1, MPI_FLOAT, i, tag, MPI_COMM_WORLD,
+               &status);
     }
   } else {
-    MPI_Send(&src_distributed[0], 1, MPI_FLOAT,
-      root_rid, tag, MPI_COMM_WORLD);
+    MPI_Send(&src_distributed[0], 1, MPI_FLOAT, root_rid, tag, MPI_COMM_WORLD);
   }
 }
 
-void test_gather(char *prob, int root_rid)
-{
+void test_gather(char *prob, int root_rid) {
   int rid;
   int num_ranks;
 
@@ -836,8 +759,10 @@ void test_gather(char *prob, int root_rid)
   float *input_sequential = (float *)malloc(sizeof(float) * num_ranks);
   float input_distributed = -1;
   float *output_distributed_test = (float *)malloc(sizeof(float) * num_ranks);
-  float *output_sequential_test = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
-  float *output_sequential_reference = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *output_sequential_test =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *output_sequential_reference =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
 
   fill_sequences(num_ranks, 1, input_sequential);
   neg_xout_sequences(num_ranks, output_distributed_test);
@@ -862,7 +787,8 @@ void test_gather(char *prob, int root_rid)
 
   // Once the student function is computed we need to collect the data
   // across all of the nodes back to one.
-  collect_1d_data_by_blocks(num_ranks, output_distributed_test, output_sequential_test);
+  collect_1d_data_by_blocks(num_ranks, output_distributed_test,
+                            output_sequential_test);
 
   /*
      Test the answer
@@ -872,25 +798,23 @@ void test_gather(char *prob, int root_rid)
   //			  num_ranks,
   //			  output_distributed_test );
 
-  if (rid == 0)
-  {
+  if (rid == 0) {
 
-    float res = max_pair_wise_diff(num_ranks * num_ranks,
-                                   output_sequential_test,
-                                   output_sequential_reference);
+    float res =
+        max_pair_wise_diff(num_ranks * num_ranks, output_sequential_test,
+                           output_sequential_reference);
     printf("%s: test_gather: ", prob);
-    if (res > 1e-6)
-    {
+    if (res > 1e-6) {
       printf("FAIL\n");
 
       print_float_mem("     in_seq", num_ranks, input_sequential);
-      print_float_mem("out_seq_tst", num_ranks * num_ranks, output_sequential_test);
-      print_float_mem("out_seq_ref", num_ranks * num_ranks, output_sequential_reference);
+      print_float_mem("out_seq_tst", num_ranks * num_ranks,
+                      output_sequential_test);
+      print_float_mem("out_seq_ref", num_ranks * num_ranks,
+                      output_sequential_reference);
 
       printf("\n");
-    }
-    else
-    {
+    } else {
       printf("PASS\n");
     }
   }
@@ -909,8 +833,7 @@ void test_gather(char *prob, int root_rid)
 /*
   All Reduce
 */
-void reference_all_reduce(float *input_sequential, float *output_sequential)
-{
+void reference_all_reduce(float *input_sequential, float *output_sequential) {
 
   int num_ranks;
   int tag = 0;
@@ -920,20 +843,16 @@ void reference_all_reduce(float *input_sequential, float *output_sequential)
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
   float sum = 0.0f;
-  for (int rid = 0; rid < num_ranks; ++rid)
-  {
+  for (int rid = 0; rid < num_ranks; ++rid) {
     sum += input_sequential[rid];
   }
 
-  for (int rid = 0; rid < num_ranks; ++rid)
-  {
+  for (int rid = 0; rid < num_ranks; ++rid) {
     output_sequential[rid] = sum;
   }
 }
 
-void student_all_reduce(float *input_distributed,
-                        float *output_distributed)
-{
+void student_all_reduce(float *input_distributed, float *output_distributed) {
 
   int rid;
   int num_ranks;
@@ -945,7 +864,6 @@ void student_all_reduce(float *input_distributed,
 
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
-
 
   /*
     float sum = 0.0f;
@@ -960,39 +878,34 @@ void student_all_reduce(float *input_distributed,
   }
   */
 
-  for (int target_id = 0; target_id < num_ranks; ++target_id)
-  {
-    if (target_id != rid)
-    {
-      MPI_Send(&input_distributed[0], 1, MPI_FLOAT,
-        target_id, tag, MPI_COMM_WORLD);
+  for (int target_id = 0; target_id < num_ranks; ++target_id) {
+    if (target_id != rid) {
+      MPI_Send(&input_distributed[0], 1, MPI_FLOAT, target_id, tag,
+               MPI_COMM_WORLD);
     }
   }
 
-  // every rank needs to acquire every other ranks value, sum them, and then store it 
+  // every rank needs to acquire every other ranks value, sum them, and then
+  // store it
   float *buffer = (float *)malloc(sizeof(float) * num_ranks);
-  for (int target_id = 0; target_id < num_ranks; ++target_id)
-  {
-    if (target_id != rid)
-    {
-      MPI_Recv(&buffer[target_id],
-        1, MPI_FLOAT, target_id, tag,
-        MPI_COMM_WORLD, &status); 
+  for (int target_id = 0; target_id < num_ranks; ++target_id) {
+    if (target_id != rid) {
+      MPI_Recv(&buffer[target_id], 1, MPI_FLOAT, target_id, tag, MPI_COMM_WORLD,
+               &status);
     } else {
       buffer[target_id] = input_distributed[0];
     }
   }
 
-  // the buffer should contain every value from the other processes. sum them and store
+  // the buffer should contain every value from the other processes. sum them
+  // and store
   output_distributed[0] = 0;
-  for (int i = 0; i < num_ranks; ++i)
-  {
+  for (int i = 0; i < num_ranks; ++i) {
     output_distributed[0] += buffer[i];
   }
 }
 
-void test_all_reduce(char *prob, int root_rid)
-{
+void test_all_reduce(char *prob, int root_rid) {
   int rid;
   int num_ranks;
 
@@ -1006,7 +919,8 @@ void test_all_reduce(char *prob, int root_rid)
   float input_distributed = -1;
   float output_distributed_test = -1;
   float *output_sequential_test = (float *)malloc(sizeof(float) * num_ranks);
-  float *output_sequential_reference = (float *)malloc(sizeof(float) * num_ranks);
+  float *output_sequential_reference =
+      (float *)malloc(sizeof(float) * num_ranks);
 
   fill_sequences(num_ranks, 1, input_sequential);
   neg_xout_sequences(num_ranks, output_sequential_test);
@@ -1031,21 +945,19 @@ void test_all_reduce(char *prob, int root_rid)
 
   // Once the student function is computed we need to collect the data
   // across all of the nodes back to one.
-  collect_1d_data_by_blocks(1, &output_distributed_test, output_sequential_test);
+  collect_1d_data_by_blocks(1, &output_distributed_test,
+                            output_sequential_test);
 
   /*
      Test the answer
   */
 
-  if (rid == 0)
-  {
+  if (rid == 0) {
 
-    float res = max_pair_wise_diff(num_ranks,
-                                   output_sequential_test,
+    float res = max_pair_wise_diff(num_ranks, output_sequential_test,
                                    output_sequential_reference);
     printf("%s: test_all_reduce: ", prob);
-    if (res > 1e-6)
-    {
+    if (res > 1e-6) {
       printf("FAIL\n");
 
       print_float_mem("     in_seq", num_ranks, input_sequential);
@@ -1053,9 +965,7 @@ void test_all_reduce(char *prob, int root_rid)
       print_float_mem("out_seq_ref", num_ranks, output_sequential_reference);
 
       printf("\n");
-    }
-    else
-    {
+    } else {
       printf("PASS\n");
     }
   }
@@ -1076,8 +986,7 @@ void test_all_reduce(char *prob, int root_rid)
 
 */
 
-void reference_all_gather(float *input_sequential, float *output_sequential)
-{
+void reference_all_gather(float *input_sequential, float *output_sequential) {
 
   int num_ranks;
   int tag = 0;
@@ -1087,15 +996,12 @@ void reference_all_gather(float *input_sequential, float *output_sequential)
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
   for (int rid = 0; rid < num_ranks; ++rid)
-    for (int i = 0; i < num_ranks; ++i)
-    {
+    for (int i = 0; i < num_ranks; ++i) {
       output_sequential[i + rid * num_ranks] = input_sequential[i];
     }
 }
 
-void student_all_gather(float *src_distributed,
-                        float *output_distributed)
-{
+void student_all_gather(float *src_distributed, float *output_distributed) {
 
   int rid;
   int num_ranks;
@@ -1108,13 +1014,31 @@ void student_all_gather(float *src_distributed,
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  /*
-    STUDENT_TODO
-  */
+  for (int target_id = 0; target_id < num_ranks; ++target_id) {
+    if (target_id != rid) {
+      MPI_Send(&src_distributed[0], 1, MPI_FLOAT, target_id, tag,
+               MPI_COMM_WORLD);
+    }
+  }
+
+  // every rank needs to acquire every other ranks value, sum them, and then
+  // store it
+  float *buffer = (float *)malloc(sizeof(float) * num_ranks);
+  for (int target_id = 0; target_id < num_ranks; ++target_id) {
+    if (target_id != rid) {
+      MPI_Recv(&buffer[target_id], 1, MPI_FLOAT, target_id, tag, MPI_COMM_WORLD,
+               &status);
+    } else {
+      buffer[target_id] = src_distributed[0];
+    }
+  }
+
+  for (int i = 0; i < num_ranks; ++i) {
+    output_distributed[i] = buffer[i];
+  }
 }
 
-void test_all_gather(char *prob, int root_rid)
-{
+void test_all_gather(char *prob, int root_rid) {
   int rid;
   int num_ranks;
 
@@ -1127,8 +1051,10 @@ void test_all_gather(char *prob, int root_rid)
   float *input_sequential = (float *)malloc(sizeof(float) * num_ranks);
   float input_distributed = -1;
   float *output_distributed_test = (float *)malloc(sizeof(float) * num_ranks);
-  float *output_sequential_test = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
-  float *output_sequential_reference = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *output_sequential_test =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *output_sequential_reference =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
 
   fill_sequences(num_ranks, 1, input_sequential);
   neg_xout_sequences(num_ranks, output_distributed_test);
@@ -1154,31 +1080,30 @@ void test_all_gather(char *prob, int root_rid)
 
   // Once the student function is computed we need to collect the data
   // across all of the nodes back to one.
-  collect_1d_data_by_blocks(num_ranks, output_distributed_test, output_sequential_test);
+  collect_1d_data_by_blocks(num_ranks, output_distributed_test,
+                            output_sequential_test);
 
   /*
      Test the answer
   */
 
-  if (rid == 0)
-  {
+  if (rid == 0) {
 
-    float res = max_pair_wise_diff(num_ranks * num_ranks,
-                                   output_sequential_test,
-                                   output_sequential_reference);
+    float res =
+        max_pair_wise_diff(num_ranks * num_ranks, output_sequential_test,
+                           output_sequential_reference);
     printf("%s: test_all_gather: ", prob);
-    if (res > 1e-6)
-    {
+    if (res > 1e-6) {
       printf("FAIL\n");
 
       print_float_mem("     in_seq", num_ranks, input_sequential);
-      print_float_mem("out_seq_tst", num_ranks * num_ranks, output_sequential_test);
-      print_float_mem("out_seq_ref", num_ranks * num_ranks, output_sequential_reference);
+      print_float_mem("out_seq_tst", num_ranks * num_ranks,
+                      output_sequential_test);
+      print_float_mem("out_seq_ref", num_ranks * num_ranks,
+                      output_sequential_reference);
 
       printf("\n");
-    }
-    else
-    {
+    } else {
       printf("PASS\n");
     }
   }
@@ -1200,8 +1125,7 @@ void test_all_gather(char *prob, int root_rid)
 
 */
 
-void reference_all_to_all(float *input_sequential, float *output_sequential)
-{
+void reference_all_to_all(float *input_sequential, float *output_sequential) {
 
   int num_ranks;
   int tag = 0;
@@ -1211,15 +1135,13 @@ void reference_all_to_all(float *input_sequential, float *output_sequential)
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
   for (int rid = 0; rid < num_ranks; ++rid)
-    for (int i = 0; i < num_ranks; ++i)
-    {
-      output_sequential[i + rid * num_ranks] = input_sequential[rid + i * num_ranks];
+    for (int i = 0; i < num_ranks; ++i) {
+      output_sequential[i + rid * num_ranks] =
+          input_sequential[rid + i * num_ranks];
     }
 }
 
-void student_all_to_all(float *src_distributed,
-                        float *output_distributed)
-{
+void student_all_to_all(float *src_distributed, float *output_distributed) {
 
   int rid;
   int num_ranks;
@@ -1233,12 +1155,31 @@ void student_all_to_all(float *src_distributed,
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
   /*
-    STUDENT_TODO
+    rank x out[]
+      rank x sends src[x] | no mpi
+      rank y sends src[x]
+      rank z sends src[x]
+      rank w sends src[x]
   */
+
+  for (int tid = 0; tid < num_ranks; ++tid) {
+    if (tid == rid) { // send our elements
+      for (int eid = 0; eid < num_ranks; ++eid) {
+        if (eid != rid) {
+          MPI_Send(&src_distributed[eid], 1, MPI_FLOAT, eid, tag,
+                   MPI_COMM_WORLD);
+        } else {
+          output_distributed[eid] = src_distributed[eid];
+        }
+      }
+    } else { // get others' elements
+      MPI_Recv(&output_distributed[tid], 1, MPI_FLOAT, tid, tag, MPI_COMM_WORLD,
+               &status);
+    }
+  }
 }
 
-void test_all_to_all(char *prob, int root_rid)
-{
+void test_all_to_all(char *prob, int root_rid) {
   int rid;
   int num_ranks;
 
@@ -1248,11 +1189,14 @@ void test_all_to_all(char *prob, int root_rid)
   /* Find out number of processes */
   MPI_Comm_size(MPI_COMM_WORLD, &num_ranks);
 
-  float *input_sequential = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *input_sequential =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
   float *input_distributed = (float *)malloc(sizeof(float) * num_ranks);
   float *output_distributed_test = (float *)malloc(sizeof(float) * num_ranks);
-  float *output_sequential_test = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
-  float *output_sequential_reference = (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *output_sequential_test =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
+  float *output_sequential_reference =
+      (float *)malloc(sizeof(float) * num_ranks * num_ranks);
 
   fill_sequences(num_ranks * num_ranks, 1, input_sequential);
   neg_xout_sequences(num_ranks, output_distributed_test);
@@ -1278,31 +1222,30 @@ void test_all_to_all(char *prob, int root_rid)
 
   // Once the student function is computed we need to collect the data
   // across all of the nodes back to one.
-  collect_1d_data_by_blocks(num_ranks, output_distributed_test, output_sequential_test);
+  collect_1d_data_by_blocks(num_ranks, output_distributed_test,
+                            output_sequential_test);
 
   /*
      Test the answer
   */
 
-  if (rid == 0)
-  {
+  if (rid == 0) {
 
-    float res = max_pair_wise_diff(num_ranks * num_ranks,
-                                   output_sequential_test,
-                                   output_sequential_reference);
+    float res =
+        max_pair_wise_diff(num_ranks * num_ranks, output_sequential_test,
+                           output_sequential_reference);
     printf("%s: test_all_to_all: ", prob);
-    if (res > 1e-6)
-    {
+    if (res > 1e-6) {
       printf("FAIL\n");
 
       print_float_mem("     in_seq", num_ranks * num_ranks, input_sequential);
-      print_float_mem("out_seq_tst", num_ranks * num_ranks, output_sequential_test);
-      print_float_mem("out_seq_ref", num_ranks * num_ranks, output_sequential_reference);
+      print_float_mem("out_seq_tst", num_ranks * num_ranks,
+                      output_sequential_test);
+      print_float_mem("out_seq_ref", num_ranks * num_ranks,
+                      output_sequential_reference);
 
       printf("\n");
-    }
-    else
-    {
+    } else {
       printf("PASS\n");
     }
   }
@@ -1314,8 +1257,7 @@ void test_all_to_all(char *prob, int root_rid)
   free(output_sequential_reference);
 }
 
-void main(int argc, char **argv)
-{
+void main(int argc, char **argv) {
   /* Start up MPI */
   MPI_Init(&argc, &argv);
 
